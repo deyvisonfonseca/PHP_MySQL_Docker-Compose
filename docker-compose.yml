@@ -1,0 +1,32 @@
+version: '3.8'
+
+services:
+  # 1. Serviço da Aplicação (PHP + Webserver)
+  app:
+    build: . # Usa o Dockerfile na pasta atual
+    container_name: php_web_app
+    ports:
+      - "80:80" # Mapeia a porta 80 do container para a porta 80 da sua máquina
+    volumes:
+      - ./app:/var/www/html # Monta a pasta 'app' local dentro do servidor web
+    depends_on:
+      - db # Garante que o banco de dados inicie antes da aplicação
+
+  # 2. Serviço do Banco de Dados (MySQL)
+  db:
+    image: mysql:8.0 # Imagem oficial do MySQL 8
+    container_name: mysql_db
+    environment:
+      # Credenciais que o PHP usará para conectar:
+      MYSQL_ROOT_PASSWORD: root_password
+      MYSQL_DATABASE: cadastro_db
+      MYSQL_USER: user_app
+      MYSQL_PASSWORD: user_password
+    volumes:
+      # Monta o script de inicialização do banco de dados
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql
+      # Persistência dos dados (os dados não se perdem se o container for destruído)
+      - db_data:/var/lib/mysql
+
+volumes:
+  db_data: # Volume para persistir os dados do MySQL
